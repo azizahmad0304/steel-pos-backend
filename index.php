@@ -43,9 +43,12 @@ if (strpos($uri, '/api/') === 0 || $uri === '/api') {
     }
     require __DIR__ . '/vendor/autoload.php';
 
-    $laravelApp = require_once __DIR__ . '/bootstrap/app.php';
+    $laravelApp = require __DIR__ . '/bootstrap/app.php';
 
-    if (isset($_GET['_method']) && $_SERVER['REQUEST_METHOD'] === 'GET') {
+    $method = $_SERVER['REQUEST_METHOD'];
+    $hasMethod = isset($_GET['_method']);
+
+    if ($hasMethod && $method === 'GET') {
         $overrideMethod = strtoupper($_GET['_method']);
         $body = $_GET['body'] ?? '{}';
         $inputData = json_decode($body, true) ?: [];
@@ -56,6 +59,10 @@ if (strpos($uri, '/api/') === 0 || $uri === '/api') {
         $serverVars['CONTENT_LENGTH'] = strlen($body);
 
         $cleanUri = strtok($_SERVER['REQUEST_URI'], '?');
+
+        @file_put_contents(__DIR__ . '/storage/logs/debug.log',
+            date('Y-m-d H:i:s') . " OVERRIDE: $overrideMethod $cleanUri input=" . json_encode($inputData) . "\n",
+            FILE_APPEND);
 
         $request = Illuminate\Http\Request::create(
             $cleanUri,
@@ -69,6 +76,10 @@ if (strpos($uri, '/api/') === 0 || $uri === '/api') {
 
         $laravelApp->handleRequest($request);
     } else {
+        @file_put_contents(__DIR__ . '/storage/logs/debug.log',
+            date('Y-m-d H:i:s') . " NORMAL: $method " . $_SERVER['REQUEST_URI'] . "\n",
+            FILE_APPEND);
+
         $laravelApp->handleRequest(Illuminate\Http\Request::capture());
     }
     exit;
