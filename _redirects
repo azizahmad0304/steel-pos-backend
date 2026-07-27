@@ -1,0 +1,2 @@
+/api/*  https://ibarpos.byethost8.com/api/:splat  200
+/*      /index.html   200
