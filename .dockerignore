@@ -1,0 +1,9 @@
+.git
+.env.backup
+.env.production
+node_modules
+storage/logs/*.log
+storage/framework/cache/*
+storage/framework/sessions/*
+.idea
+.vscode
